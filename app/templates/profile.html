@@ -1,0 +1,25 @@
+{% extends 'base.html' %}{% block judul %}Profil{% endblock %}
+{% block isi %}
+<h1>Profil</h1>
+<div class="kartu">
+  <form method="post" class="tegak">{% include '_csrf.html' %}
+    <label>Username<input name="username" value="{{ g.user.nama_pengguna }}" required></label>
+    <label>Email<input type="email" name="email" value="{{ g.user.email }}" required></label>
+    <label>No. HP<input name="no_hp" value="{{ g.user.no_hp or '' }}"></label>
+    {% if g.user.role == 'pengguna' %}
+      {% set v = {'nama_umkm': g.user.nama_usaha or '', 'nama_pemilik': g.user.nama_pemilik or '', 'jenis_usaha': g.user.jenis_usaha, 'alamat': g.user.alamat} %}
+      {% include '_umkm.html' %}
+    {% endif %}
+    <button class="tombol">Simpan profil</button>
+  </form>
+</div>
+<div class="kartu">
+  <h3>Ganti password</h3>
+  <form method="post" class="tegak" action="{{ url_for('main.ganti_password') }}">{% include '_csrf.html' %}
+    <label>Password lama<input type="password" name="lama" required></label>
+    <label>Password baru<input type="password" name="baru" minlength="8" required></label>
+    <label>Ulangi password baru<input type="password" name="ulang" required></label>
+    <button class="tombol">Ganti password</button>
+  </form>
+</div>
+{% endblock %}

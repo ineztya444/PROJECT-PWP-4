@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="id">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Dashboard - Pantau UMKM</title>
+        <link href="/static/style.css">
+    </head>
+    <body>
+        <aside>
+        <h2>Pantau UMKM</h2><small>{{ g.user.nama_usaha }}</small>
+        <a class="aktif" href="{{ url_for('main.index') }}">Dashboard</a><a href="{{ url_for('main.profile') }}">Profil Usaha</a>
+        <form method="post" action="{{ url_for('main.logout') }}"><input type="hidden" name="csrf" value="{{ session.csrf }}"><button>Keluar</button></form>
+        </aside>
+        <main>
+        <h1>Dashboard</h1>
+        <p class="sub">{{ dari|tgl }} - {{ sampai|tgl }}</p>
+        {% for p in get_flashed_messages() %}<p class="pesan tanpa-cetak">{{ p }}</p>{% endfor %}
+
+        <div class="tanpa-cetak">
+            <form class="baris" method="get">
+            <label>Bulan<input type="month" name="bulan"></label>
+            <button class="tombol garis">Tampilkan bulan</button>
+            </form>
+            <form class="baris" method="get">
+            <label>Dari tanggal<input type="date" name="dari" value="{{ dari }}" required></label>
+            <label>Sampai tanggal<input type="date" name="sampai" value="{{ sampai }}" required></label>
+            <button class="tombol garis">Terapkan</button>
+            </form>
+            <div class="baris">
+            <a class="tombol garis" href="{{ url_for('main.export_excel', dari=dari, sampai=sampai) }}">Unduh Excel</a>
+            <a class="tombol" href="{{ url_for('main.export_pdf', dari=dari, sampai=sampai) }}">Unduh PDF</a>
+            </div>
+        </div>
+
+        <div class="kpi">
+            {% for nama, nilai in [("Pemasukan", t.pemasukan), ("Pengeluaran", t.pengeluaran), ("Laba kotor", t.laba_kotor), ("Laba bersih", t.laba_bersih)] %}
+            <div class="kartu"><span class="sub">{{ nama }}</span><b>{{ nilai|rp }}</b></div>
+            {% endfor %}
+        </div>
+
+        <div class="kartu tanpa-cetak">
+            <h3>{{ "Ubah transaksi" if ubah else "Transaksi baru" }}</h3>
+            <form class="baris" method="post" action="{{ url_for('main.simpan_transaksi') }}"><input type="hidden" name="csrf" value="{{ session.csrf }}">
+            <input type="hidden" name="id" value="{{ ubah.id if ubah else '' }}">
+            <label>Tanggal<input type="date" name="tanggal" value="{{ ubah.tanggal if ubah else hari_ini }}" required></label>
+            <label>Jenis<select name="jenis">
+                {% for kode, info in jenis.items() %}
+                <option value="{{ kode }}" {% if ubah and ubah.jenis == kode %}selected{% endif %}>{{ info[0] }} ({{ "uang masuk" if info[1] > 0 else "uang keluar" }})</option>
+                {% endfor %}
+            </select></label>
+            <label>Jumlah (Rp)<input name="jumlah" inputmode="numeric" value="{{ ubah.jumlah if ubah else '' }}" placeholder="150000" required></label>
+            <label>Keterangan<input name="keterangan" maxlength="80" value="{{ ubah.keterangan if ubah else '' }}"></label>
+            <button class="tombol">Simpan</button>
+            {% if ubah %}<a class="tombol garis" href="{{ url_for('main.index') }}">Batal</a>{% endif %}
+            </form>
+        </div>
+
+        <div class="kartu">
+            <h3>Pemasukan (hijau) dan pengeluaran (kuning) per {{ "hari" if harian else "bulan" }}</h3>
+            <div class="grafik">
+            {% for kunci, x in grafik %}
+            <div class="grup">
+                <div class="batang">
+                <i style="height:{{ x.pemasukan / puncak * 100 }}%" title="Pemasukan {{ x.pemasukan|rp }}"></i>
+                <i style="height:{{ x.pengeluaran / puncak * 100 }}%" title="Pengeluaran {{ x.pengeluaran|rp }}"></i>
+                </div>
+                {{ kunci[8:]|int if harian else kunci|bulan }}
+            </div>
+            {% else %}
+            <p class="sub">Belum ada data pada periode ini.</p>
+            {% endfor %}
+            </div>
+        </div>
+
+        <div class="kartu"><h3>Statistik penjualan</h3><div class="gulir"><table>
+            {% for nama, nilai in statistik %}<tr><td>{{ nama }}</td><td class="kanan">{{ nilai }}</td></tr>{% endfor %}
+        </table></div></div>
+
+        <div class="kartu"><h3>Laporan laba rugi</h3><div class="gulir"><table>
+            {% for nama, nilai in laba_rugi %}
+            <tr class="{{ 'tebal' if nama.startswith('Laba') }}"><td>{{ nama }}</td><td class="kanan {{ 'minus' if nilai < 0 }}">{{ nilai|rp }}</td></tr>
+            {% endfor %}
+        </table></div></div>
+
+        <div class="kartu"><h3>Rincian per bulan</h3><div class="gulir"><table>
+            <tr><th>Bulan</th><th class="kanan">Pemasukan</th><th class="kanan">Pengeluaran</th><th class="kanan">Laba kotor</th><th class="kanan">Laba bersih</th></tr>
+            {% for kunci, x in bulanan %}
+            <tr><td>{{ kunci|bulan }}</td><td class="kanan">{{ x.pemasukan|rp }}</td><td class="kanan">{{ x.pengeluaran|rp }}</td><td class="kanan">{{ x.laba_kotor|rp }}</td><td class="kanan">{{ x.laba_bersih|rp }}</td></tr>
+            {% endfor %}
+        </table></div></div>
+
+        <div class="kartu"><h3>Daftar transaksi</h3><div class="gulir"><table>
+            <tr><th>Tanggal</th><th>Jenis</th><th>Keterangan</th><th class="kanan">Jumlah</th><th class="tanpa-cetak">Aksi</th></tr>
+            {% for r in rows %}
+            <tr>
+            <td>{{ r.tanggal|tgl }}</td><td>{{ jenis[r.jenis][0] }}</td><td>{{ r.keterangan }}</td>
+            <td class="kanan {{ 'minus' if jenis[r.jenis][1] < 0 }}">{{ (r.jumlah * jenis[r.jenis][1])|rp }}</td>
+            <td class="tanpa-cetak">
+                <a class="kecil" href="{{ url_for('main.index', dari=dari, sampai=sampai, ubah=r.id) }}">Ubah</a>
+                <details class="konfirmasi"><summary class="kecil hapus">Hapus</summary><form method="post" action="{{ url_for('main.hapus_transaksi', tid=r.id) }}"><input type="hidden" name="csrf" value="{{ session.csrf }}"><button class="kecil hapus">Ya, hapus</button></form></details>
+            </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5">Belum ada transaksi pada periode ini.</td></tr>
+            {% endfor %}
+        </table></div></div>
+    </main>
+</body>
+</html>

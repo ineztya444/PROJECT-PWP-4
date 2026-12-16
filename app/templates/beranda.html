@@ -1,0 +1,5 @@
+{% extends 'base.html' %}{% block judul %}Beranda{% endblock %}
+{% block isi %}
+<h1>Halo, {{ g.user.nama_pengguna }}</h1>
+<p class="sub">Anda masuk sebagai {{ 'Admin' if g.user.role == 'admin' else 'Pemilik UMKM' }}.</p>
+{% endblock %}

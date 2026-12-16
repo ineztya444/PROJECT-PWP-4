@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block judul %}{% endblock %} - Pantau UMKM</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+{% if g.user %}
+<aside>
+  <h2>Pantau UMKM</h2><small>{{ g.user.nama_usaha or g.user.nama_pengguna }}</small>
+  <a href="{{ url_for('main.index') }}">Beranda</a>
+  <a href="{{ url_for('main.profile') }}">Profil</a>
+  {% if g.user.role == 'admin' %}<a href="{{ url_for('main.kelola') }}">Kelola Pengguna</a>{% endif %}
+  <form method="post" action="{{ url_for('main.logout') }}">{% include '_csrf.html' %}<button>Keluar</button></form>
+</aside>
+{% endif %}
+<main {% if not g.user %}class="tengah"{% endif %}>
+  {% for p in get_flashed_messages() %}<p class="pesan">{{ p }}</p>{% endfor %}
+  {% block isi %}{% endblock %}
+</main>
+</body>
+</html>

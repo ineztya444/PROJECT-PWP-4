@@ -1,0 +1,12 @@
+{% extends 'base.html' %}{% block judul %}Login{% endblock %}
+{% block isi %}
+<div class="kartu">
+  <h1>Masuk</h1>
+  <form method="post" class="tegak">{% include '_csrf.html' %}
+    <label>Username atau email<input name="username" required autofocus></label>
+    <label>Password<input type="password" name="password" required></label>
+    <button class="tombol">Login</button>
+  </form>
+</div>
+<p class="kartu">Belum punya akun? <a href="{{ url_for('main.register') }}">Daftar sebagai pemilik UMKM</a></p>
+{% endblock %}

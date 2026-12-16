@@ -1,0 +1,16 @@
+{% extends 'base.html' %}{% block judul %}Daftar{% endblock %}
+{% block isi %}
+<div class="kartu">
+  <h1>Daftar Akun</h1>
+  <form method="post" class="tegak">{% include '_csrf.html' %}
+    <label>Username<input name="username" value="{{ f.username }}" required></label>
+    <label>Email<input type="email" name="email" value="{{ f.email }}" required></label>
+    <label>No. HP<input name="no_hp" value="{{ f.no_hp }}"></label>
+    <label>Password<input type="password" name="password" minlength="8" required></label>
+    <label>Ulangi password<input type="password" name="ulang" required></label>
+    {% with v = f %}{% include '_umkm.html' %}{% endwith %}
+    <button class="tombol">Daftar</button>
+  </form>
+</div>
+<p class="kartu">Sudah punya akun? <a href="{{ url_for('main.login') }}">Login</a></p>
+{% endblock %}

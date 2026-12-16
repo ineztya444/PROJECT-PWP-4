@@ -1,0 +1,15 @@
+{% extends 'base.html' %}{% block judul %}Ubah Akun{% endblock %}
+{% block isi %}
+<h1>Ubah akun: {{ a.nama_pengguna }}</h1>
+<div class="kartu">
+  <form method="post" class="tegak">{% include '_csrf.html' %}
+    <label>Role<select name="role">
+      <option value="pengguna">Pemilik UMKM</option>
+      <option value="admin" {% if a.role == 'admin' %}selected{% endif %}>Admin</option>
+    </select></label>
+    <label class="cek"><input type="checkbox" name="aktif" {% if a.status_aktif %}checked{% endif %}> Akun aktif</label>
+    <label>Reset password (kosongkan jika tidak diganti)<input type="password" name="password"></label>
+    <button class="tombol">Simpan</button>
+  </form>
+</div>
+{% endblock %}

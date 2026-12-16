@@ -1,0 +1,24 @@
+{% extends 'base.html' %}{% block judul %}Kelola Pengguna{% endblock %}
+{% block isi %}
+<h1>Kelola Pengguna</h1>
+<form class="saring"><input name="cari" value="{{ cari }}" placeholder="Cari username atau email"><button class="tombol">Cari</button></form>
+<div class="kartu gulir"><table>
+  <tr><th>Username</th><th>Email</th><th>Role</th><th>Status</th><th>Aksi</th></tr>
+  {% for u in daftar %}
+  <tr><td>{{ u.nama_pengguna }}</td><td>{{ u.email }}</td><td>{{ 'Admin' if u.role == 'admin' else 'Pemilik UMKM' }}</td>
+    <td><span class="label {{ 'Aman' if u.status_aktif else 'Kritis' }}">{{ 'Aktif' if u.status_aktif else 'Nonaktif' }}</span></td>
+    <td><a class="kecil" href="{{ url_for('main.ubah_akun', uid=u.id_pengguna) }}">Ubah</a></td></tr>
+  {% endfor %}
+</table></div>
+<div class="kartu">
+  <h3>Tambah akun</h3>
+  <form method="post" class="baris">{% include '_csrf.html' %}
+    <label>Username<input name="username" required></label>
+    <label>Email<input type="email" name="email" required></label>
+    <label>No. HP<input name="no_hp"></label>
+    <label>Password<input type="password" name="password" minlength="8" required></label>
+    <label>Role<select name="role"><option value="pengguna">Pemilik UMKM</option><option value="admin">Admin</option></select></label>
+    <button class="tombol">Tambah</button>
+  </form>
+</div>
+{% endblock %}
